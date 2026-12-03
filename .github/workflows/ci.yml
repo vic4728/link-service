@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Syntax check
+        run: python -m py_compile link_service.py && echo "语法 OK"
+      - name: Smoke test (find_free_port)
+        run: |
+          python -c "
+          import link_service as ls
+          p = ls.find_free_port(55555)
+          assert p == 55555, '空闲端口应原样返回'
+          print('smoke OK')
+          "
