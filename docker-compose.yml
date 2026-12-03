@@ -1,0 +1,19 @@
+services:
+  link-service:
+    # Emby 联动服务（类 ETK：插件自动部署 + VICETK 协议适配）
+    # 宿主机部署：直接访问 docker.sock 实现插件自动安装（ETK 同款机制）
+    image: python:3.12-slim
+    container_name: link-service
+    restart: unless-stopped
+    network_mode: host            # host 网络：与 Emby/VICETK 同层，直接互访
+    volumes:
+      - ./link_service.py:/app/link_service.py:ro
+      - ./plugins:/app/plugins:ro
+      - ./state.json:/app/state.json
+      - /opt/emby/config:/opt/emby/config          # 宿主机 Emby 配置目录（目录探测兜底用）
+      - /opt/115-station/config:/opt/115-station/config:ro  # VICETK 配置（token 直读）
+      - /var/run/docker.sock:/var/run/docker.sock  # Docker API：插件自动部署（ETK 同款）
+    environment:
+      - TZ=Asia/Shanghai
+    working_dir: /app
+    command: ["python3", "link_service.py", "serve", "--port", "5257"]
