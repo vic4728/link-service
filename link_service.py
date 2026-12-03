@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-link_service.py — Emby 联动服务端（类 ETK 一键安装部署插件 + 联动通信）
+link_service.py — Emby 联动服务端（类  一键安装部署插件 + 联动通信）
 
 双模式：
   1) serve 模式（联动后端）
@@ -10,11 +10,11 @@ link_service.py — Emby 联动服务端（类 ETK 一键安装部署插件 + �
      - GET  /link/api/version             查询服务端插件版本
      - POST /link/api/install             远程安装到已配置的 Emby（见 install 模式逻辑）
      - POST /api/link/events              接收 Emby.Plugin.Link 插件的事件/对账推送
-  2) install 模式（一键安装器，与 ETK 插件安装等价的 CLI 流程）
+  2) install 模式（一键安装器，与  插件安装等价的 CLI 流程）
      python link_service.py install --emby-url http://127.0.0.1:8096 \
          [--emby-user admin --emby-pass ***] [--dll path] [--service-url ...] [--restart]
 
-安装流程（与 ETK 自动部署等价）：
+安装流程（与  自动部署等价）：
   定位插件目录（Emby 系统信息 data_dir + platforms 推断）
   -> AuthenticateByName 获取 AccessToken（自动鉴权）
   -> 推断 system_url（本机回环则用 emby-url，否则用 --service-url，自动识别内外网地址）
@@ -73,7 +73,7 @@ def http_request(url, method="GET", body=None, headers=None, timeout=10):
 
 
 def local_ip():
-    """探测本机局域网 IP（用于自动识别服务地址，类 ETK 内网地址自动识别）。"""
+    """探测本机局域网 IP（用于自动识别服务地址，类  内网地址自动识别）。"""
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
         s.connect(("8.8.8.8", 80))
@@ -238,7 +238,7 @@ class EmbyClient:
         status, data = self._call("GET", "/System/Info/Public")
         return data if status == 200 else {}
 
-    # --- 联动后端自动发现（类 ETK 内网地址自动识别：IP/端口按联动服务实际情况取，不写死）
+    # --- 联动后端自动发现（类  内网地址自动识别：IP/端口按联动服务实际情况取，不写死）
     def discover_backend(self):
         """自动发现联动后端（VICETK 等）的地址与契约。
 
@@ -351,7 +351,7 @@ class EmbyClient:
         return None
 
     def plugin_dir_candidates(self):
-        """定位插件目录：以 Emby data 目录为锚点，按平台推断（与 ETK 定位逻辑等价）。"""
+        """定位插件目录：以 Emby data 目录为锚点，按平台推断（与  定位逻辑等价）。"""
         info = self.system_info()
         data_dir = info.get("DataPath") or ""
         plat = (info.get("Platform") or "").lower()
@@ -447,7 +447,7 @@ class EmbyClient:
 # ---------------------------------------------------------------- install flow
 
 def guess_system_url(emby_url, service_url, port=None):
-    """自动识别联动服务地址（类 ETK 内网地址自动识别 + 手动指定优先）。
+    """自动识别联动服务地址（类  内网地址自动识别 + 手动指定优先）。
 
     port 为 serve 模式实际绑定的端口（按部署自动顺延后），未传时读 state.json。
     """
@@ -466,8 +466,8 @@ def gen_token():
     return os.urandom(16).hex()
 
 
-# ---------------------------------------------------------------- Docker Socket 部署（ETK 同款方案）
-# ETK（hbq0405/emby-toolkit handler/etk_plugin_update.py）的自动部署机制：
+# ---------------------------------------------------------------- Docker Socket 部署（ 同款方案）
+# （hbq0405/emby-toolkit handler/etk_plugin_update.py）的自动部署机制：
 #   经挂载的 /var/run/docker.sock 调 Docker API——定位 Emby 容器 → 从 Mounts 解析
 #   插件目录 → put_archive 写入 DLL（tar 流，先备份 .bak）→ container.restart →
 #   轮询 /Plugins 确认加载。全程不经 SSH，工具与 Emby 同机（或共享 docker.sock）即可。
@@ -569,7 +569,7 @@ class DockerSocketClient:
 
 
 def _is_emby_container(insp):
-    """ETK 同款判定：镜像/名称含 embyserver|emby，排除工具自身类容器。"""
+    """ 同款判定：镜像/名称含 embyserver|emby，排除工具自身类容器。"""
     cfg = insp.get("Config") or {}
     image = str(cfg.get("Image") or "").lower()
     name = str(insp.get("Name") or "").lstrip("/").lower()
@@ -586,7 +586,7 @@ def _is_emby_container(insp):
 
 
 def _candidate_plugins_paths(insp):
-    """ETK 同款：从容器 Mounts 推断插件目录候选（/config → /config/plugins）。"""
+    """ 同款：从容器 Mounts 推断插件目录候选（/config → /config/plugins）。"""
     cands = []
     for m in insp.get("Mounts") or []:
         dest = str((m or {}).get("Destination") or "").rstrip("/")
@@ -599,7 +599,7 @@ def _candidate_plugins_paths(insp):
 
 
 def deploy_dll_via_docker_sock(dll_bytes):
-    """ETK 同款自动部署：docker.sock 写 DLL + 容器重启。成功返回 (True, 描述)。"""
+    """ 同款自动部署：docker.sock 写 DLL + 容器重启。成功返回 (True, 描述)。"""
     try:
         dcli = DockerSocketClient()
     except FileNotFoundError as e:
@@ -627,7 +627,7 @@ def deploy_dll_via_docker_sock(dll_bytes):
     if not target_path:
         return False, "无法确定 Emby 插件目录（Mounts 无 /config）"
 
-    # 已存在旧 DLL 时先备份 .bak（ETK 同款）
+    # 已存在旧 DLL 时先备份 .bak（ 同款）
     st, _, p = dcli.request("GET", "/containers/%s/archive?path=%s" % (
         cid, urllib.parse.quote(target_path + "/" + DLL_FILENAME, safe="")))
     if st == 200:
@@ -663,7 +663,7 @@ def deploy_dll_via_docker_sock(dll_bytes):
 
 
 def restart_emby_via_docker_sock():
-    """ETK 同款：经 docker.sock 重启 Emby 容器。"""
+    """ 同款：经 docker.sock 重启 Emby 容器。"""
     try:
         dcli = DockerSocketClient()
     except FileNotFoundError as e:
@@ -702,7 +702,7 @@ def deploy_dll_via_ssh(ssh, dll_bytes, plugin_dirs):
     返回 True/False。
     """
     host, user, password = ssh
-    # 目录判定（ETK 同款思想）：Emby 容器的插件目录以容器 Mounts 为准——
+    # 目录判定（ 同款思想）：Emby 容器的插件目录以容器 Mounts 为准——
     # 从 docker inspect 找 emby 容器挂载的 config 目录，插件目录 = <挂载源>/plugins。
     # 仅当 docker 不可用时才退回对候选列表做远端存在性探测。
     target = None
@@ -790,7 +790,7 @@ def deploy_dll_via_ssh(ssh, dll_bytes, plugin_dirs):
 def restart_emby_and_wait(timeout_s=120):
     """重启 Emby 并等待插件加载（自动启用核心）。
 
-    优先级：docker.sock 重启（ETK 同款，无凭据）> Emby API 重启（需管理员令牌）。
+    优先级：docker.sock 重启（ 同款，无凭据）> Emby API 重启（需管理员令牌）。
     等待判据：/System/Info 可访问 且 /Plugins 列表含 Link 插件。
     """
     ok, desc = restart_emby_via_docker_sock()
@@ -851,8 +851,8 @@ def cmd_install(args):
     dirs = client.plugin_dir_candidates()
     log("插件目录候选: %s" % "; ".join(dirs))
 
-    # 2) 自动部署 DLL（ETK 同款优先级：docker.sock > Emby API 直传 > 本机直写/SSH > 手动指引）
-    #    docker.sock 无需任何凭据，是 ETK 的默认通道——只要本工具与 Emby 同宿主机即可。
+    # 2) 自动部署 DLL（ 同款优先级：docker.sock > Emby API 直传 > 本机直写/SSH > 手动指引）
+    #    docker.sock 无需任何凭据，是  的默认通道——只要本工具与 Emby 同宿主机即可。
     installed = client.plugin_installed()
     deployed = False
     if (not installed or args.force_deploy):
@@ -1153,7 +1153,7 @@ def cmd_serve(args):
 # ---------------------------------------------------------------- cli
 
 def main():
-    ap = argparse.ArgumentParser(description="Emby 联动服务端（类 ETK 一键安装 + 事件接收）")
+    ap = argparse.ArgumentParser(description="Emby 联动服务端（类  一键安装 + 事件接收）")
     sub = ap.add_subparsers(dest="mode", required=True)
 
     ap_serve = sub.add_parser("serve", help="启动联动服务")

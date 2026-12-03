@@ -1,3 +1,4 @@
+state.json
 tests/
 *.pyc
 __pycache__/
