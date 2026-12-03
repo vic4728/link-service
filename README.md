@@ -4,7 +4,7 @@ Emby.Plugin.Link 插件的配套服务端：事件接收 + VICETK 协议适配 +
 
 ## 功能
 
-### 1. 插件自动部署（ETK 同款 Docker Socket 方案）
+### 1. 插件自动部署（Docker Socket 方案）
 - 挂载 `/var/run/docker.sock`，经 Docker Engine API 完成：定位 Emby 容器（镜像/名称特征）→ 从容器 Mounts 解析插件目录 → `put_archive` 写入 DLL（旧版备份 `.bak`）→ `container.restart` → 轮询 `/Plugins` 确认加载 → REST 回写配置 → ping 端到端验证
 - 部署通道优先级：docker.sock（同宿主机，零凭据）> Emby API 直传 > SSH（可选）> 手动指引
 
